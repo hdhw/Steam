@@ -241,6 +241,7 @@ function Steam:CreateWindow(cfg)
     ScreenGui.ResetOnSpawn     = false
     ScreenGui.ZIndexBehavior   = Enum.ZIndexBehavior.Sibling
     ScreenGui.DisplayOrder     = 999
+    ScreenGui.IgnoreGuiInset   = true
     pcall(function() ScreenGui.Parent = CoreGui end)
     if not ScreenGui.Parent then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
 
@@ -257,18 +258,18 @@ function Steam:CreateWindow(cfg)
     MakeCorner(MainFrame, 12)
     MakeStroke(MainFrame, Color3.fromRGB(255,255,255), 1, 0.9)
 
-    -- subtle drop shadow sim
+    -- subtle drop shadow (fixed absolute size, NOT scale-relative to ScreenGui)
     local Shadow = NewFrame({
         Name             = "Shadow",
         AnchorPoint      = Vector2.new(0.5, 0.5),
-        Position         = UDim2.new(0.5, 0, 0.5, 6),
-        Size             = UDim2.new(1, 20, 1, 20),
+        Position         = UDim2.new(0.5, 0, 0.5, 10),
+        Size             = UDim2.new(0, 880, 0, 540),
         BackgroundColor3 = Color3.fromRGB(0,0,0),
-        BackgroundTransparency = 0.6,
-        ZIndex           = MainFrame.ZIndex - 1,
+        BackgroundTransparency = 0.65,
+        ZIndex           = 0,
         Parent           = ScreenGui,
     })
-    MakeCorner(Shadow, 16)
+    MakeCorner(Shadow, 18)
 
     -- ── Sidebar ─────────────────────────────────────────────
     local Sidebar = NewFrame({
@@ -369,8 +370,8 @@ function Steam:CreateWindow(cfg)
                     startPos.Y.Scale, startPos.Y.Offset + delta.Y
                 )
                 Shadow.Position = UDim2.new(
-                    MainFrame.Position.X.Scale, MainFrame.Position.X.Offset,
-                    MainFrame.Position.Y.Scale, MainFrame.Position.Y.Offset + 6
+                    startPos.X.Scale, startPos.X.Offset + delta.X,
+                    startPos.Y.Scale, startPos.Y.Offset + delta.Y + 10
                 )
             end
         end)
@@ -608,7 +609,7 @@ function Steam:CreateWindow(cfg)
             Name             = "BannerFrame",
             Position         = UDim2.new(0, 12, 0, 72),
             Size             = UDim2.new(1, -24, 0, 180),
-            BackgroundColor3 = theme.Card,
+            BackgroundColor3 = Color3.fromRGB(28, 20, 50), -- purple-tinted fallback
         })
         MakeCorner(BannerFrame, 10)
         BannerFrame.Parent = DashPage
